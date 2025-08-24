@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>เกมตอบคำถามภาษาไทย</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@700&display=swap" rel="stylesheet" />
+<style>
+  body {
+    margin: 0;
+    font-family: 'Kanit', sans-serif;
+    background: url('thai-language.jpg') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  #game-container {
+    background: rgba(255, 255, 255, 0.92);
+    width: 550px;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.3);
+    position: relative;
+    text-align: center;
+  }
+  #start-screen, #quiz-screen, #end-screen {
+    text-align: center;
+  }
+  #quiz-screen, #end-screen {
+    display: none;
+  }
+  #start-character {
+    width: 150px;
+    margin: 20px auto;
+    display: block;
+    animation: dance 1s infinite;
+  }
+  @keyframes dance {
+    0% { transform: rotate(0deg) translateY(0); }
+    25% { transform: rotate(15deg) translateY(-5px); }
+    50% { transform: rotate(-15deg) translateY(-5px); }
+    75% { transform: rotate(15deg) translateY(-5px); }
+    100% { transform: rotate(0deg) translateY(0); }
+  }
+  #character {
+    width: 120px;
+    position: absolute;
+    top: -60px;
+    right: 20px;
+    transform-origin: bottom center;
+    transition: transform 0.3s;
+  }
+  #context {
+    font-size: 16px;
+    color: #333;
+    margin: 10px 0;
+    font-weight: 500;
+  }
+  #question {
+    font-size: 22px;
+    font-weight: bold;
+    margin: 15px 0;
+    text-shadow: 1px 1px 2px #ccc;
+  }
+  .option-btn {
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    font-size: 18px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    background-color: #fff;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+    transition: transform 0.2s, background-color 0.2s;
+  }
+  .option-btn:hover {
+    background-color: #f0f0f0;
+    transform: scale(1.05);
+  }
+  #feedback {
+    margin-top: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    height: 30px;
+  }
+  #timer-container {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    margin: 10px auto;
+  }
+  #timer-circle {
+    stroke-dasharray: 251.2;
+    stroke-dashoffset: 0;
+    stroke-width: 8;
+    stroke: #ff6f61;
+    fill: none;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    transition: stroke-dashoffset 1s linear;
+  }
+  #timer-bg {
+    stroke: #ddd;
+    stroke-width: 8;
+    fill: none;
+  }
+  #timer-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 20px;
+    font-weight: bold;
+    transform: translate(-50%, -50%);
+  }
+  #start-btn, #restart-btn {
+    padding: 15px 30px;
+    font-size: 20px;
+    border-radius: 15px;
+    border: none;
+    background-color: #ff6f61;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+  }
+  #start-btn:hover, #restart-btn:hover {
+    transform: scale(1.05);
+  }
+  #score-display {
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 20px;
+    color: #333;
+    text-shadow: 1px 1px 2px #ccc;
+  }
+</style>
+</head>
+<body>
+  <div id="game-container">
+    <div id="start-screen">
+      <h1>🎉 เกมตอบคำถามภาษาไทย 🎉</h1>
+      <img id="start-character" src="dek.png" alt="การ์ตูนเริ่มเกม" />
+      <button id="start-btn">เริ่มเกม</button>
+    </div>
+
+    <div id="quiz-screen">
+      <img id="character" src="dek.png" alt="การ์ตูน" />
+      <div id="timer-container">
+        <svg width="80" height="80">
+          <circle id="timer-bg" cx="40" cy="40" r="40"></circle>
+          <circle id="timer-circle" cx="40" cy="40" r="40"></circle>
+        </svg>
+        <div id="timer-text">15</div>
+      </div>
+      <div id="context">ในวันที่ฟ้าแจ่มใส นกตัวเล็กบินวนอยู่เหนือทุ่งนา ชาวบ้านต่างเพลิดเพลินกับเสียงเพลงจากเครื่องดนตรีพื้นบ้าน และเด็กๆ ก็วิ่งเล่นกันอย่างสนุกสนานใต้ร่มไม้ใหญ่</div>
+      <div id="question"></div>
+      <button class="option-btn" id="btn0"></button>
+      <button class="option-btn" id="btn1"></button>
+      <button class="option-btn" id="btn2"></button>
+      <button class="option-btn" id="btn3"></button>
+      <div id="feedback"></div>
+    </div>
+
+    <div id="end-screen">
+      <h2>จบเกม!</h2>
+      <div id="score-display"></div>
+      <button id="restart-btn">เล่นอีกครั้ง</button>
+    </div>
+  </div>
+
+<script>
+  const questions = [
+    {
+      question: "ข้อความนี้กล่าวถึงเรื่องใดเป็นหลัก?",
+      options: ["การทำงานในไร่นา", "วิถีชีวิตและความสนุกสนานของชาวบ้าน", "การเดินทางไปเมืองใหญ่", "การเรียนหนังสือของเด็กนักเรียน"],
+      answer: 1
+    },
+    {
+      question: "ข้อความนี้สื่อถึงบรรยากาศแบบใด?",
+      options: ["เงียบเหงา", "สนุกสนานและรื่นเริง", "ตึงเครียด", "มืดมัวและน่ากลัว"],
+      answer: 1
+    },
+    {
+      question: "เด็กๆ มีความรู้สึกอย่างไรเมื่ออยู่ในทุ่งนา?",
+      options: ["เบื่อหน่าย", "สนุกสนานและมีความสุข", "กลัวและกังวล", "เหนื่อยและหิว"],
+      answer: 1
+    },
+    {
+      question: "ทำไมชาวบ้านถึงเพลิดเพลินกับเสียงเพลง?",
+      options: ["เพราะเป็นวันหยุด", "เพราะเสียงเพลงสร้างความรื่นเริงและผ่อนคลาย", "เพราะเพลงทำให้เหนื่อยน้อยลง", "เพราะเพลงช่วยให้พืชโตเร็ว"],
+      answer: 1
+    },
+    {
+      question: "ข้อความนี้มีการใช้คำใดที่แสดงถึงความเคลื่อนไหว?",
+      options: ["ฟ้าแจ่มใส", "บินวน", "เพลิดเพลิน", "สนุกสนาน"],
+      answer: 1
+    },
+    {
+      question: "ข้อความนี้สะท้อนลักษณะวิถีชีวิตของใคร?",
+      options: ["นักท่องเที่ยว", "ชาวบ้าน", "นักเรียนในเมือง", "ข้าราชการ"],
+      answer: 1
+    },
+    {
+      question: "ถ้าจะขยายความเกี่ยวกับเสียงเพลงพื้นบ้าน ควรกล่าวว่าอย่างไร?",
+      options: ["เสียงเพลงดังรบกวนเด็ก", "เสียงเพลงจากเครื่องดนตรีพื้นบ้านทำให้ทุกคนรื่นเริง", "เสียงเพลงทำให้ทุ่งนาเงียบ", "เสียงเพลงทำให้ชาวบ้านเหนื่อย"],
+      answer: 1
+    },
+    {
+      question: "ข้อความนี้ใช้คำใดเป็นการขยายบรรยากาศของวัน?",
+      options: ["ฟ้าแจ่มใส", "นกตัวเล็ก", "ชาวบ้าน", "เด็กๆ"],
+      answer: 0
+    },
+    {
+      question: "ข้อความนี้สื่อให้เห็นความสัมพันธ์ระหว่างใคร?",
+      options: ["เด็กๆ กับครู", "ชาวบ้านกับธรรมชาติและเด็กๆ", "นักท่องเที่ยวกับเมือง", "พนักงานกับเจ้านาย"],
+      answer: 1
+    },
+    {
+      question: "ข้อความนี้ถ้าจะตีความเชิงคุณค่า สิ่งใดเป็นประเด็นสำคัญ?",
+      options: ["การทำงานหนักในทุ่งนา", "ความสุขจากวิถีชีวิตเรียบง่ายและความผูกพันกับธรรมชาติ", "การแข่งขันระหว่างเด็ก", "ความเจริญของเมือง"],
+      answer: 1
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+  let timeLeft = 15;
+  let timer;
+  let shuffledOptions = [];
+
+  const startScreen = document.getElementById('start-screen');
+  const quizScreen = document.getElementById('quiz-screen');
+  const endScreen = document.getElementById('end-screen');
+  const questionElem = document.getElementById('question');
+  const contextElem = document.getElementById('context');
+  const feedbackElem = document.getElementById('feedback');
+  const timerText = document.getElementById('timer-text');
+  const timerCircle = document.getElementById('timer-circle');
+  const scoreDisplay = document.getElementById('score-display');
+  const characterImg = document.getElementById('character');
+  const optionButtons = [
+    document.getElementById('btn0'),
+    document.getElementById('btn1'),
+    document.getElementById('btn2'),
+    document.getElementById('btn3')
+  ];
+
+  document.getElementById('start-btn').addEventListener('click', () => {
+    startScreen.style.display = 'none';
+    quizScreen.style.display = 'block';
+    loadQuestion();
+  });
+
+  document.getElementById('restart-btn').addEventListener('click', () => {
+    endScreen.style.display = 'none';
+    currentQuestion = 0;
+    score = 0;
+    quizScreen.style.display = 'block';
+    loadQuestion();
+  });
+
+  function loadQuestion() {
+    if (currentQuestion >= questions.length) {
+      quizScreen.style.display = 'none';
+      endScreen.style.display = 'block';
+      scoreDisplay.textContent = `คะแนนของคุณ: ${score} / ${questions.length}`;
+      return;
+    }
+    feedbackElem.textContent = "";
+    startTimer();
+
+    const q = questions[currentQuestion];
+    questionElem.textContent = q.question;
+
+    // สุ่มตัวเลือก
+    shuffledOptions = q.options.map((text, index) => ({ text, index }));
+    shuffledOptions.sort(() => Math.random() - 0.5);
+
+    shuffledOptions.forEach((opt, i) => {
+      const btn = optionButtons[i];
+      btn.textContent = opt.text;
+      btn.disabled = false;
+      btn.style.backgroundColor = "#fff";
+      btn.onclick = () => checkAnswer(i);
+    });
+  }
+
+  function startTimer() {
+    clearInterval(timer);
+    timeLeft = 15;
+    updateTimerVisual();
+    timerText.textContent = timeLeft;
+    timer = setInterval(() => {
+      timeLeft--;
+      timerText.textContent = timeLeft;
+      updateTimerVisual();
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        showFeedback("หมดเวลา!", false);
+      }
+    }, 1000);
+  }
+
+  function updateTimerVisual() {
+    const circumference = 2 * Math.PI * 40; // r=40
+    const offset = circumference * (1 - timeLeft / 15);
+    timerCircle.style.strokeDashoffset = offset;
+  }
+
+  function checkAnswer(selectedIndex) {
+    clearInterval(timer);
+    optionButtons.forEach(btn => btn.disabled = true);
+
+    const correctIndex = questions[currentQuestion].answer;
+    const selectedOriginalIndex = shuffledOptions[selectedIndex].index;
+    const isCorrect = selectedOriginalIndex === correctIndex;
+
+    optionButtons.forEach((btn, i) => {
+      const originalIdx = shuffledOptions[i].index;
+      if (originalIdx === correctIndex) {
+        btn.style.backgroundColor = "#90ee90"; // สีเขียว
+      } else if (i === selectedIndex) {
+        btn.style.backgroundColor = "#ff6961"; // สีแดง
+      }
+    });
+
+    if (isCorrect) {
+      score++;
+      characterImg.style.animation = "dance 0.8s";
+      setTimeout(() => characterImg.style.animation = "", 800);
+    }
+    showFeedback(isCorrect ? "ถูกต้อง!" : "ผิด!", isCorrect);
+  }
+
+  function showFeedback(message, correct) {
+    feedbackElem.textContent = message;
+    feedbackElem.style.color = correct ? "green" : "red";
+
+    setTimeout(() => {
+      currentQuestion++;
+      loadQuestion();
+    }, 1500);
+  }
+</script>
+</body>
+</html>
